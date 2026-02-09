@@ -6,11 +6,20 @@ export default function Home() {
   // text という名前で入力を記憶し、setText で中身を書き換える
   const [text, setText] = useState("");
 
+  const [todos, setTodos] = useState<string[]>([]);
+
   // ボタンを押した時の動き
   const handleAddTodo = () => {
     if (text === "") return; // 空っぽなら何もしない
-    alert("追加しようとした文字: " + text); // とりあえずアラートを出す
+    setTodos([...todos, text]);
     setText(""); // 入力欄を空にする
+  };
+
+  // 【追加】削除ボタンを押したときの動き
+  const handleDeleteTodo = (index: number) => {
+    // fileterを使って「クリックされた番号（index）以外のタスク」だけで新しいリストを作る
+    const newTodos = todos.filter((_, i) => i !== index);
+    setTodos(newTodos);
   };
 
   return (
@@ -34,10 +43,29 @@ export default function Home() {
           </button>
         </div>
 
-        {/* 一覧はまだダミー */}
-        <div className="p-4 bg-white shadow-sm rounded-md border border-slate-200 text-gray-400">
-          入力中の文字： {text}
+        {/* ここから下が「リストを画面に並べる」ための新エリア */}
+        <div className="space-y-3">
+          {/* todos(リスト)の中身をmapで一つずつ取り出して表示 */}
+          {todos.map((todo, index) => (
+            <div
+              key={index} //Reactがリストを管理するための「背番号」
+              className="flex justify-between items-center p-4 bg-white shadow-sm rounded-md border border-slate-200"
+            >
+              <span>{todo}</span>
+              {/* 【追加】細工所ボタン */}
+              <button
+                onClick={() => handleDeleteTodo(index)} // 何番目を消すか教えてあげる
+                className="text-red-500 hover:text-red-700 text-sm font-medium"
+                >
+                  削除
+                </button>
+            </div>
+          ))}
         </div>
+
+        {todos.length === 0 && (
+          <p className="text-center text-slate-500 mt-10">タスクはまだありません</p>
+        )}
       </div>
     </main>
   );
